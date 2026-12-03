@@ -106,3 +106,5 @@ def update_defect(api_url, auth, defect_id, **fields):
 - [QW_Add_Defect](qw-add-defect.md) — create a defect
 - [QW_Update_Object](qw-update-item.md) — update any *other* work item
 - [QW_Get_Item_Add_Edit](qw-get-item-add-edit.md) — titles, labels, read-back
+
+> **`Not Set` in a combo = empty** (nothing selected; mandatory rules treat it as empty). Rules + spellings: [orcanos-not-set.md](../Orcanos-infra/orcanos-not-set.md).

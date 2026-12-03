@@ -2,6 +2,11 @@
 
 There are **two** relation endpoints with the **same** request body (`Add_Relations_Parameter`):
 
+> ⚠️ **2026-11-26 (live, orca60):** `QW_Add_Relations_Custom_Code` refuses a **display** key whose custom code differs
+> from the type code (`UR-26520` → *"Item UR-26520 does not exist."*) and accepts the **type code** form
+> (`MR_REQ-26520`, the `Item_type[].Code` from QW_Login). Build keys as `{Item_type.Code}-{id}`; if you only have a
+> display key, retry with the candidate type codes (a wrong code is refused, never mis-linked).
+
 | Endpoint | Key form it expects |
 |---|---|
 | `QW_AddRelation` | the true **original** work-item code |

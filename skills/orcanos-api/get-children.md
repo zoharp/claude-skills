@@ -222,3 +222,5 @@ once (its second appearance renders as a leaf) instead of looping forever.
 
 ---
 **See also:** `Orcanos-infra/orcanos-version-management.md` (Views, branching, item version labels) and `Orcanos-infra/orcanos-database.md` (why `ID` ≠ `Original_id`: `objects` / `objects_ver_view`).
+
+> **`Not Set` in a combo = empty** (nothing selected; mandatory rules treat it as empty). Rules + spellings: [orcanos-not-set.md](../Orcanos-infra/orcanos-not-set.md).

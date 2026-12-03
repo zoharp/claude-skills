@@ -133,6 +133,7 @@ async def delete_relation(base, auth, source_key, target_key, custom_code=False)
 ---
 
 ## See also
+- [qw-delete-object.md](qw-delete-object.md) — delete the work item itself (traces go with it)
 - [qw-add-trace.md](qw-add-trace.md) — create a relation
 - [qw-get-object-relations.md](qw-get-object-relations.md) — read an item's relations (verify a delete)
 - [qw-login.md](qw-login.md) — permission letters

@@ -54,3 +54,7 @@ e.g. https://app.orcanos.com/orca60/web/async/signdocument?ItemId=25869&VersionI
 - Where the "Training Material" HTML field lives (TRN or TRN_TSK) and its field name. The tool reads the task first,
   then the TRN record (formal training) — `GET /api/home/material?task_id=&record_id=`.
 - Which `ItemId` the e-sign page wants for a **formal** training task (we send the TRN_TSK id, same as read & understand).
+
+## See also
+- [esign-routing.md](esign-routing.md): Start Routing + routing process reads (signers of a process)
+- [orcanos-record-signing-process](../orcanos-processes/orcanos-record-signing-process.md): signing a record (status + routing state)

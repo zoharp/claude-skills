@@ -103,7 +103,7 @@ A calculated/read-only field ("Number of related tasks", numeric) accepted
 | `Assigned_to` | string | User name label (e.g. `"orca"`, `"Not Assigned"`); user must belong to the project |
 | `Status`, `Priority`, `Category` | string | Labels. ⚠️ Status changes may be gated by the workflow's e-signature process — untested |
 | `Release_Version`, `Build_Version` | string | Omit unless versioning needs them (see errors) |
-| `Start_Date`, `Due_date` | string | Server-local date format — untested |
+| `Start_Date`, `Due_date` | string | **`yyyy-MM-dd`** — live 2026-11-26 (orca60, Asset *Due Date* as a custom field): `26/11/2026` refused with "please enter date in yyyy-MM-dd format", although the tenant DISPLAYS dd/mm/yyyy |
 | `Effort_Estimation` | string | |
 | `Customer_Id`, `Site_Id` | string | |
 | `CS1_Name`…`CS60_Name` / `CS1_value`…`CS60_value` | string | Slot pairs — rule 4 |
@@ -164,6 +164,12 @@ first live write.
   `Parent_ID` answers `Constraint limitation: The object type you specified ('User Requirement') cannot added under
   the selected parent.`
 
+## Used by: Asset Management ✎ Edit (2026-12-01, fakes only — NOT verified live)
+
+`asset_edit.py` sends only changed fields: system fields by column, custom ones by title pair, `""` to clear text / date / number, the
+list's own empty option (*Not Set*) to clear a combo, `"A, B"` for a multi-select, HTML for rich text; then reads the form back. Update
+this section after the first live write (does `""` clear a date, a number, a rich text?).
+
 ## See also
 - [Main Skill](SKILL.md) — Base URL, auth, common patterns
 - [QW_Get_Item_Add_Edit](qw-get-item-add-edit.md) — current values, titles, picklist labels (read before and after)
@@ -181,3 +187,5 @@ first live write.
   `CSk_Name` / `CSk_value`, dates sent as `YYYY-MM-DD`) as the portal's service user, then reads them back with
   `QW_Get_Item_Add_Edit`. **Unverified live** (fakes only): a date field on the Supplier form written as ISO, and a Supplier write
   by a service user holding U on SUPLR.
+
+> **`Not Set` in a combo = empty** (nothing selected; mandatory rules treat it as empty). Rules + spellings: [orcanos-not-set.md](../Orcanos-infra/orcanos-not-set.md).

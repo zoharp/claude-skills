@@ -37,9 +37,10 @@ field / filter names.
    `version_id`); a rewrite through a plain-text path destroys the template for every later print.
 4. **An anchor can repeat or be empty** (`<a name="FIELD_CS88"></a>` appears twice in the sample) —
    harmless leftovers of the editor; not an error.
-5. **Rendering it yourself** = replace each `FIELD_<code>` anchor with the item's value of that field
-   (from `QW_Get_Object` / the form) and each `FILTER_<id>` with that filter's rows for the item. Not built
-   anywhere in our code; prefer Orcanos's own rendered view if one is needed.
+5. **Don't render it yourself — ask Orcanos.** `QW_Get_Object_View` with **`IsParseDynamicFilter: 1`**
+   returns the description with every `FIELD_` / `FILTER_` placeholder already filled from the DB (PO,
+   2026-12-03; not run live yet) — see [orcanos-api/qw-get-object-view.md](../orcanos-api/qw-get-object-view.md)
+   → *Dynamic description*. Use `1` to show / print / feed AI; `0` (raw template) only to edit and write back.
 6. Plain types still use Description as **real text** (requirements, defects …). Tell the two apart by the
    anchors: no `FIELD_` / `FILTER_` anchor ⇒ ordinary rich text (still HTML, still often double-encoded —
    see `orcanos-work-items.md` §2).
@@ -49,4 +50,4 @@ field / filter names.
 | Place | Decision |
 |---|---|
 | traceability-matrix → Supplier Portal → one supplier (`SupplierPortalSupplier.jsx`) | **Description is hidden** (2026-11-12, user: "confusing — used here only for printing"). |
-| Any new screen showing an item's Description | Check for `FIELD_` / `FILTER_` anchors; if present, hide it or show Orcanos's rendered view — never the raw template. |
+| Any new screen showing an item's Description | Check for `FIELD_` / `FILTER_` anchors; if present, show the rendered text from `QW_Get_Object_View` + `IsParseDynamicFilter: 1` — never the raw template. |

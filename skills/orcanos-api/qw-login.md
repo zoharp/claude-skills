@@ -405,4 +405,5 @@ async function login(username, password) {
 ---
 
 ## See also
+- `Orcanos-infra/orcanos-service-users.md` — a QW_Login user may be a service account (`api.user`): never offer it as a person.
 - [Main Skill](SKILL.md) — Base URL, auth, common patterns

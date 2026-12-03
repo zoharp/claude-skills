@@ -158,4 +158,17 @@ else:
   project 102066 2026-11-04, ~25 spellings) — although the Orcanos web UI shows Test Run filters
   (it uses an internal call, not this one). `Execution Set` answers 200 but only ALL filters. In this
   project the wizard offers the run filters other panels **of the same project** use, else an ID box.
+- **User Profile (`USRP`) returns ONLY the generic `ALL` filters — never its own** (orcanosdemo,
+  2026-11-27, live as a full-rights user). `ItemType=User Profile` → 200 with 64–67 filters, all
+  `ObjType=ALL`, in **every one of 21 projects** that have USRP (incl. Training Management 20501);
+  `USRP`, `UserProfile`, `User_Profile` → 400. Yet the web UI's User Profile listing offers its own
+  filters (e.g. *All Employees Profile*). Same tenant, `Training Task` → 14 own `TRN_TSK` filters,
+  `Training Record` → 8 own `TRN`. So a USRP picker built on this call only offers generic filters,
+  and a user can pick a wrong one (a training panel was saved with *All Pool Items Assigned to Me*).
+  Always let the user type a filter ID. Cause on the Orcanos side not known.
+  **orca60 (same day) does return a USRP filter:** `866 trace.matrix.training.user` (ObjType `USRP`),
+  but ONLY in project 21073 Training Management — the other 11 USRP projects give 0 own filters. So
+  USRP filters are project-scoped (unlike orca60's TRN_TSK filters, which show in every project), and
+  a filter saved the way 866 was does list. Unconfirmed why orcanosdemo's *All Employees Profile*
+  doesn't (private? saved under another scope?).
 - **Bare array, no `IsSuccess`.** Code that blindly reads `data["Data"]` or `data["IsSuccess"]` will break — handle the top-level list.

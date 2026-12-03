@@ -77,6 +77,9 @@ GET <base>/api/v2/Json/GetSystemTableValues?TableName=REF_CAPA_STATUS&PageNo=1&P
    state. Return all rows with the flags; filter only when building a "pick a status to move to" picker.
 4. **Terminal state = `IsComplete: 1`**, not the last `ItemOrder` and not a status named "Closed".
    `IsFreeze: 1` = the item locks.
+   traceability-matrix reads it as `is_freeze` (`orcanos_client.get_item_statuses_ex`, 2026-11-26): the DHF
+   document view hides *Edit* on an item in such a status and *＋ Add* on a DOC in one (`dhf_api.document_rights`).
+   The per-item flag is `Freeze` on `QW_Get_Object_View`, re-read before a write. Not yet seen live.
 5. **Order by `ItemOrder`** (starts at 0 in one table, 1 in another — only the relative order matters).
    ⚠️ It can be **0 on every row** (orca60 `REF_DEFECT_STATUS`, `REF_SRS_STATUS`, 2026-10-15) — then
    the order is meaningless and the rows come back alphabetical; never read "last row = final state".

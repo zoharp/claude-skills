@@ -24,6 +24,8 @@ claude-skills/
 ├── README.md           ← user-facing install and usage docs
 ├── install.bat         ← Windows installer
 ├── install.sh          ← Mac/Linux installer
+├── deploy.bat          ← maintainer: sync skills from ~/.claude/skills, commit, push
+├── sync_skills.bat     ← maintainer: the sync step alone
 ├── templates/          ← project templates (CLAUDE.md, deploy scripts)
 └── skills/
     ├── deploy/
@@ -58,13 +60,27 @@ The `description` field is the trigger — Claude reads it to decide when to aut
 
 ---
 
+## Source of truth & publishing (Windows, maintainer)
+
+Skills are added/updated in **`%USERPROFILE%\.claude\skills\`** (that's where Claude writes them).
+This repo is the published copy for the team. **`deploy.bat`** publishes:
+
+1. Runs **`sync_skills.bat`**, which mirrors every folder with a `SKILL.md` from `~/.claude/skills/` into `skills/`
+   (robocopy `/MIR` per skill — new, changed and deleted files inside a skill).
+   - Skips `synced/` (claude.ai account-synced Anthropic skills, not ours — also in `.gitignore`) and `.trash/`.
+   - Skips `__pycache__`, `node_modules`, `.git`, `.env`, `*.env`.
+   - Does **not** delete a skill that exists only in the repo — prints a WARNING; delete it by hand if retired.
+2. Commits everything and pushes to `origin` — no prompt. The message is generated
+   (`Sync skills YYYY-MM-DD: <changed skills>`); pass your own with `deploy.bat "message"`.
+
+Run `sync_skills.bat` alone to preview the changes in `git status` without committing.
+The skill file must be named `SKILL.md` in upper case. A lowercase `skill.md` breaks `install.sh` on Linux.
+
 ## Adding a New Skill
 
-1. Create the folder: `skills/my-new-skill/`
-2. Add `SKILL.md` with YAML frontmatter + instructions
-3. Run `install.bat` (Windows) or `./install.sh` (Mac/Linux) to copy it to `~/.claude/skills/`
-4. Run `/reload-plugins` in Claude Code to pick it up
-5. Commit and push
+1. Create `~/.claude/skills/my-new-skill/SKILL.md` with YAML frontmatter + instructions (or let Claude create it)
+2. Run `/reload-plugins` in Claude Code to pick it up
+3. Run `deploy.bat` — it copies the skill into `skills/`, commits and pushes
 
 ---
 

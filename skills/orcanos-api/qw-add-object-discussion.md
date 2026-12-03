@@ -32,7 +32,7 @@ Body (Swagger definition `WorkItemDiscussion`, every property a string):
 |---|---|
 | `Item_Key` | The item's **key** (`TC-27462`), not the bare id. Whether a custom code key (`SYSREQ-…`) or only the original-code key works is unverified. |
 | `Comment` | Plain text. We send short lines joined with `\n`, ≤ 3,800 chars. Whether HTML renders is unknown — keep it plain. |
-| `Is_Private` | We send `"N"` (Orcanos Y/N flags elsewhere, e.g. `Insert_to_Pool`). Unverified. |
+| `Is_Private` | **`"0"` or `"1"`** — live 2026-11-26 refused `"N"` with *Is_Private must be 0 or 1*. |
 | `VersionId` | The item's version **id** (`434`), not the label. We read it from the item's URL (`/web/<ver>/`) or the panel. |
 | `CommentedBy` | Left out — we let the authenticated user be the author. Unverified whether it overrides. |
 
@@ -43,6 +43,12 @@ Body (Swagger definition `WorkItemDiscussion`, every property a string):
 
 Swagger says only `200 object`. As with every write here, treat `IsSuccess: false` with HTTP 200 as the
 refusal and read `Message` (see `_post_write` in `orcanos_client.py`).
+
+## Live result (orca60, 2026-11-26) — `Is_Private` is 0 / 1
+
+A remark from the DHF *✨ Improve with AI* save was refused: **`Is_Private must be 0 or 1`** — so `"Y"` / `"N"` is wrong.
+The code now sends `"0"` (public) / `"1"`. Not yet seen succeed after that change: the next refusal (if any) will be
+the *Commented by* one below.
 
 ## Live result (orca60, 2026-11-15, validation VT-759.1)
 

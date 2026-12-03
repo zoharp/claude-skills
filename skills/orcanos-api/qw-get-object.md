@@ -20,6 +20,14 @@ Assigned To, Description, custom fields…) as a flat `Field` array. Use it to r
 > (traceability-matrix `risk_api.orcanos_links`) got nothing. Get the code elsewhere: a filter row's
 > `Object.Type`, or the `data-item-type='SRS' data-item-id='12851'` attributes Orcanos writes into a
 > Traced Items Info hyperlink. Relations' `*_WorkItemCode` is the key PREFIX (`SR`), not the code.
+>
+> 💸 **Cost of the fallback chain** (re-checked live 2026-11-27): a client that tries `QW_Get_Object` path → `?id=`
+> → POST before `Get_Object` spends **3 × 404 + 1 = 4 HTTP calls per item** on orca60 (`Get_Object` POST is 404
+> too; path and `?id=` both answer). **Remember the (method, form) that answered per instance and try it first**,
+> dropping it only when it stops answering — traceability-matrix `orcanos_client.get_object` + `_GET_OBJECT_FORM`.
+> An `IsSuccess:false` from a route that exists ("Item not found.") means the item, not the form: don't try the
+> other forms of the same method. If you only need a DOC's name / key / status, a filter row of that DOC already
+> has `Obj_name`, `User_Prefix` (`DOC-18140 (8599)`), `Obj_status` — no per-item call at all.
 
 **Reference:** https://help.orcanos.com/knowledgebase/qw_get_object-rest-api/
 

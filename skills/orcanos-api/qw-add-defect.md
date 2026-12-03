@@ -147,3 +147,5 @@ def add_defect(api_url, auth, project_name, version_label, synopsis, description
 - [QW_Add_Object](qw-add-item.md) — create any *other* work item
 - [QW_Get_Item_Add_Edit](qw-get-item-add-edit.md) — field titles, picklist labels, read-back
 - [QW_Login](qw-login.md) — project names and version labels
+
+> **`Not Set` in a combo = empty** (nothing selected; mandatory rules treat it as empty). Rules + spellings: [orcanos-not-set.md](../Orcanos-infra/orcanos-not-set.md).

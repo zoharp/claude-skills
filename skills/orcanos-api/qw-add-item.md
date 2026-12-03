@@ -165,11 +165,11 @@ Reference implementation: `_expand_custom_fields()` in `backend/api.py`.
 | Field | Type | Notes |
 |---|---|---|
 | `Insert_to_Pool` | string | `"Y"` = add to the pool (no parent); `"N"` = add into the product tree (CR/requirements only) |
-| `Parent_ID` | string | Parent item location; defaults to the project. **Verified live 2026-11-06 (orca60):** `Insert_to_Pool: "N"` + `Parent_ID` = a paragraph (PAR) id creates the item UNDER that paragraph — `Get_Children(PAR)` lists it and its filter row carries the document's `Root Document Id` (22 User Requirements under PAR-16277, doc 8467, version 434). Contrast: `QW_Update_Object` + `Parent_ID` on an EXISTING item answers success but does not move it. |
+| `Parent_ID` | string | Parent item location; defaults to the project. **Verified live 2026-11-06 (orca60):** `Insert_to_Pool: "N"` + `Parent_ID` = a paragraph (PAR) id creates the item UNDER that paragraph — `Get_Children(PAR)` lists it and its filter row carries the document's `Root Document Id` (22 User Requirements under PAR-16277, doc 8467, version 434). Contrast: `QW_Update_Object` + `Parent_ID` on an EXISTING item answers success but does not move it. A **paragraph** (`Object_Type` *Paragraph* = `REQ_HD`) under a paragraph or the DOC is the same body — traceability-matrix DHF ＋ (2026-11-27), **not yet verified live**. Under a DOC offer only its **Allowed Types** (`Orcanos-infra/orcanos-documents.md` §2a). |
 | `Status`, `Priority`, `Category` | string | Workflow defaults are used if omitted |
 | `Release_Version`, `Build_Version` | string | Extra version components (default `0`) |
 | `Assigned_to` | string | Username |
-| `Created_date`, `Start_Date`, `Due_date` | string | Must match the server's local date format |
+| `Created_date`, `Start_Date`, `Due_date` | string | Send **`yyyy-MM-dd`** — `QW_Update_Object` refused a dd/mm/yyyy date live (orca60, 2026-11-26: "please enter date in yyyy-MM-dd format"), even though the tenant displays dd/mm/yyyy |
 | `CS1_Name`…`CS60_Name` / `CS1_value`…`CS60_value` | string | Up to 60 custom fields |
 | `SkipIfNameExists` | string | `"Y"` to avoid creating a duplicate by name |
 | `External_ID`, `Migration_Reference`, `Customer_ID`, `Site_ID` | string | Integration references |
@@ -273,3 +273,5 @@ be found"*. Without `Parent_ID` (pool) the same body succeeds.
 ✅ **After the admin allowed Action Item under SCAR** (same day), the same body created ACTION_ITEM-27501 and
 `Get_Children/27499?Ver_Id=422` read it back as the SCAR's child. So `QW_Add_Object` + `Parent_ID` DOES create under a
 parent once the structure allows the pair (unlike `QW_Update_Object` + `Parent_ID`, which never moves an item — Note #118).
+
+> **`Not Set` in a combo = empty** (nothing selected; mandatory rules treat it as empty). Rules + spellings: [orcanos-not-set.md](../Orcanos-infra/orcanos-not-set.md).

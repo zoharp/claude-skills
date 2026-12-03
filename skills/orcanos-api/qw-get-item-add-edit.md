@@ -108,6 +108,9 @@ field returns a single object, not a 1-element array — wrap with `ensureArray(
 
 ### Field object shape
 
+> ⚠️ **`Not Set` in a combobox = empty** (combos have no empty value). On a mandatory combo it counts as **not
+> filled in**, and a mandatory rule naming `Not Set` means the empty value. See [orcanos-not-set.md](../Orcanos-infra/orcanos-not-set.md).
+
 | Property | Notes |
 |---|---|
 | `name` | Internal field name to submit — usually maps to `QW_Add_Object`'s `ws_add_col_name` (see below), **not** always `name` itself. |
@@ -188,6 +191,15 @@ state for dependent fields, rather than re-implementing the dependency graph cli
 | `200` + `IsSuccess: false` | Validation error (e.g. bad `Project_id`/`VersionId` combo) | Check `Message` |
 
 ---
+
+## Live facts — asset form (orca60, type ASSET, project 12495, version 422, 2026-12-01)
+
+Read for 58 assets (traceability-matrix `asset_edit.py`, read-only). Types seen: `text`, `combobox`, `date`, `numeric`, `html`
+(Description), `richEditor` (custom rich text). Combo `Text` was the **label** every time. A date's `Text` is `dd/mm/yyyy` (writes take
+`yyyy-MM-dd`). The empty option has code `NOT_SET` but any label (`Not Set`, and **`NA`** on *Calibration Required*); a work-item list
+uses code `0`. A user field has `Not Assigned` (a real option, not empty). Labels may hold a **comma** (`MFG, Instruments`): never split
+on it. `edit_ind` was set only on Description, so it does not mean "editable". No frozen flag here: read it with `QW_Get_Object_View` (`Data.Freeze` `"0"`/`"1"`, `Status_is_freeze`, and the routing state as a
+CODE in `Data.Dms_routing_state`, e.g. `DRAFT`, at the top of Data, with no form field).
 
 ## See also
 - [Work Item List Automation](../Orcanos-infra/orcanos-work-item-list-automation.md) — a combo based on work items: `val[]` code = the listed item's **ID**, label = the shown text (e.g. `25937-Test supplier`); map filter text → ID through these options

@@ -273,3 +273,5 @@ This file's parameter table was extracted from exactly that.
 ## Not on every server (2026-10-29)
 
 `us.orcanos.com` answers `GetSystemTable` / `GetSystemTableValues` with **HTTP 404 "No HTTP resource was found"** (route missing from that build; app.orcanos.com answers 401 without login = exists). A 404 here means *cannot read*, not *no table* — the traceability DHF reports it as "could not be read" (`get_item_statuses_ex`).
+
+> **`Not Set` in a combo = empty** (nothing selected; mandatory rules treat it as empty). Rules + spellings: [orcanos-not-set.md](../Orcanos-infra/orcanos-not-set.md).

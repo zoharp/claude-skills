@@ -107,3 +107,5 @@ projects / a solution + a main DMS filter + a Folders filter; folder tree from `
 - `orcanos-api/filter-result-fields.md` — `DMS_Routing_State`, `DMS_Routing_End_Date` (Approved Date)
 - `orcanos-processes/orcanos-training-process.md` — R&U automation, Trap 3
 - `orcanos-api/get-section-data/download-attachment.md` / `view-attachment-url.md` — the file, per routing state
+
+See also: [orcanos-record-signing-process.md](orcanos-record-signing-process.md) — records use the same routing next to their status flow; API [esign-routing.md](../orcanos-api/esign-routing.md).

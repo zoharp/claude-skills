@@ -1,13 +1,13 @@
 @echo off
 cd /d "%~dp0"
 
-:: Prompt for commit message
-set "MSG="
-set /p MSG="Commit message: "
-if not defined MSG (
-    echo No message provided, aborting.
-    goto :fail
-)
+:: Pull the latest skills from %USERPROFILE%\.claude\skills into skills\ first
+call "%~dp0sync_skills.bat"
+if errorlevel 1 goto :fail
+echo.
+
+:: Optional commit message as first argument; otherwise one is generated after staging
+set "MSG=%~1"
 
 echo.
 echo === Staging changes ===
@@ -27,7 +27,14 @@ if not errorlevel 1 (
 
 echo.
 echo === Committing ===
-git commit -m "%MSG%"
+if defined MSG (
+    git commit -m "%MSG%"
+) else (
+    rem Auto message: "Sync skills YYYY-MM-DD: <changed skill folders>"
+    powershell -NoProfile -Command "$d = Get-Date -Format yyyy-MM-dd; $s = (git diff --cached --name-only -- skills | ForEach-Object { $_.Split('/')[1] } | Where-Object { $_ -and $_ -ne 'synced' } | Sort-Object -Unique) -join ', '; if ($s) { 'Sync skills ' + $d + ': ' + $s } else { 'Update ' + $d }" > "%TEMP%\skills_commit_msg.txt"
+    type "%TEMP%\skills_commit_msg.txt"
+    git commit -F "%TEMP%\skills_commit_msg.txt"
+)
 if errorlevel 1 (
     echo Commit failed - see the git error above.
     goto :fail

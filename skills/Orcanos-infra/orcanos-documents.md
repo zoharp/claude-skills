@@ -37,6 +37,48 @@ DOC                     the document                     (e.g. "Software Require
 | **Paragraph** | `PAR` **or** `REQ_HD` — *"whatever comes below the DOC"* | Headings. Nest to any depth. `PAR` is often the **custom code** of `REQ_HD` (Key `PAR-19831`, Type `REQ_HD` — `get-children.md` sample). Treat any non-traceable child type as a paragraph; never hard-code one. | ✅ `REQ_HD`/`PAR` seen live |
 | **Traceable item** | `MR_REQ` (UR), `REQ` (PR), `SRS` (SR), `T_CASE` (TC), risk types … | Sit under paragraphs (normally the deepest ones). These are what a trace panel scores. | ✅ codes per `orcanos-work-items.md` §4 |
 
+### 2a. `Allowed type` — what may go under a DOC
+
+Every `DOC` work item (requirements document, test document, risk file … used in the DHF) has a field
+titled **"Allowed type"**: the work item types that may be added **under this document, at every
+level** of its outline.
+
+- In a DHF document it is normally **paragraph + ONE traceable type** — e.g. `PAR` + `MR_REQ` (URS),
+  `PAR` + `SRS` (SRS), `PAR` + `T_CASE` (test protocol), `PAR` + a risk type (risk file).
+- **Use it whenever** a feature has to decide what a document holds or accepts:
+  - which **Add** types to offer under a paragraph (only the allowed ones — never every type);
+  - which **document** an item can be placed in / moved to (its type must be allowed there);
+  - which **level / trace block** a document belongs to (its one traceable type = that level);
+  - telling **paragraphs from items** — the allowed type that isn't the paragraph type is the item type,
+    so nothing has to be hard-coded (§2 table);
+  - flagging an item in a document whose type is **not** allowed (show it, never drop it).
+- Read it from the DOC's form / a DOC filter that selects it; it's a list (several types), compare by
+  **type code**, mapped through the tenant's labels/custom codes (`orcanos-work-items.md` §3.2).
+- ✅ **Read live 2026-11-27** (orca60, DOC 8924 in version 434, `QW_Get_Object_View` type `DOC` + `Ver_Id`):
+  ```json
+  { "Type": "multiSelect", "Name": "allowed_obj_types", "Title": "Allowed Types", "Section": "148",
+    "Text": "Paragraph , Software Requirement", "Code": "|REQ_HD||SRS|" }
+  ```
+  `Code` = the **original type codes**, each wrapped in pipes (`|A||B|` → split on `|`, drop empties);
+  `Text` = the labels joined by `" , "` in the same order. Match on `Name` = `allowed_obj_types` (or the
+  title). Also comes back from `QW_Get_Object` as *Allowed Types*.
+- ⚠️ **It can be EMPTY** (`Code` / `Text` null) — the same DOC (original 8543) in its older version 331
+  had none. Empty = not set: fall back to whatever the feature did before (traceability-matrix: the panel's
+  levels that already have items in the document), never "nothing allowed".
+- **The DHF document view uses it** (traceability-matrix, 2026-11-27, user: *"I am in document context"*):
+  ＋ Child / ＋ Same level / ＋ Add at the end offer **only** the Allowed Types — a paragraph type
+  (`REQ_HD` / `PAR` / label *Paragraph*) is created as a **heading** (`QW_Add_Object`, `Insert_to_Pool` N +
+  `Parent_ID`, the DOC's `Project_id` + version, never traced); every other allowed type is created at the
+  **panel level whose filter holds that type** (the same level the Add used before). An allowed type no
+  panel level holds is shown as not addable with the reason. The server refuses any type outside the list
+  (400). Code: `dhf_api.allowed_types`, `add_options`, `_add_paragraph`; tests `tests/test_dhf_allowed_types.py`.
+  The heading create is not yet run live.
+- ⚠️ **Trap — a partial field-name match finds it by accident**: `field_value(data, "Type")` (exact, then
+  *substring*) on a DOC's `QW_Get_Object` returns this field's text, because `allowed_obj_types` contains
+  "type" — traceability-matrix cached every DOC's type as *"Paragraph , Software Requirement"* and then read
+  the DOC's view with that type (empty answer, 2026-11-27). Look a DOC's type up by **exact** name only.
+- Not yet used for: place / move targets, flagging an item whose type isn't allowed.
+
 > ⚠️ **Older notes called `REQ_HD` the document root.** Per the product owner the root is the `DOC`
 > item and `REQ_HD` is a paragraph. `orcanos-work-items.md` §4.4 was corrected 2026-10-27.
 
@@ -94,6 +136,47 @@ enriched (Key, Type, Name, Status, Description HTML, ItemURL). Full contract and
    Orcanos renders in place) — show a marker, don't flatten it to prose.
 7. Cost: a 300-item document is ~300 calls. Cache per document per build; never walk on every view.
 
+## 4b. Reading a WHOLE document from ONE filter — fast (verified live in part, 2026-11-26)
+
+One `Get_Children` per node is ~1 call per item, too slow for a DHF build (user, 2026-11-26). Instead:
+- A **DOC filter run with another `Item_Type`** returns that type's rows (live orca60, filter 713 *All Design
+  Documents* in solution version 434: `REQ_HD` → paragraphs, `REQ` → PRs, `SRS` → the related project's SRs; a type
+  with no filter in a version answers *No filters found*). Rows carry `ID`, `Original_id`, `IsHead` (pool),
+  `User_Prefix` (key), `Obj_name`; a DOC row also has `allowed_obj_types` (`Paragraph , User Requirement`).
+- Add **Parent Original Id** + **Root Document Id** to the filter (sort *Treeview order*), read once per
+  (version, type), group rows by `Root_Document`, and parent each row on the row whose `Original_id` =
+  `Parent_original_id` (the DOC's original id = top level).
+- Limit: per-type reads lose the order BETWEEN types under one parent (items vs sub-paragraphs).
+- Not yet verified live: the tree built from the two columns (they were not on filter 713 yet).
+traceability-matrix `dhf_build.read_outlines` / `tree_from_rows`, Note #118.
+
+## 4c. "Did anything in this document change?" — ONE call on the DOC's History (verified live, 2026-11-27)
+
+**The DOC's own History records every change made to any item under it.** Live orca60, DOC-8924
+(`Item_ID=8924`, `Ver_Id=341`), newest first:
+
+```
+1278  Item 24598 changed : Add traceability: From TC-27716 to upstream SR-24598   [Traceability]
+1275  Item 7596 changed : Child added: SR-27713                                    [Name]
+1274  Item SR-27713 Added                                                          [Name]
+1273  Item 13040 changed :                                                         [Description, Name]
+1271  Item 24786 changed :                                                         [JIRA ID]
+```
+
+So to know whether a document's content moved since you last read it, you don't re-read the document:
+- `QW_Get_Section_Data?Item_ID=<DOC id in that version>&Item_Type=DOC&Section_Name=History&Ver_Id=<ver>&RecordCount=1`
+  → the top row's `Revision` (= the **change #**, a counter that only grows).
+- Store it with what you read; next time, same number ⇒ nothing under the document changed ⇒ reuse your copy.
+- ~0.8 s per document on orca60; run the documents in parallel.
+- Use the DOC's **id in that version** (a branched DOC has one id per version, each with its own history — §3, Note #118).
+- Compare the change #, never `TimeDone` (no time zone).
+- Take the number BEFORE you read the document, so a change made during your read shows next time.
+- ⚠️ Not verified yet: whether **deleting** or **reordering** a child bumps the DOC's change # (adds, field edits,
+  description edits and traces do). If you depend on those, keep a full-read fallback.
+
+Used by traceability-matrix DHF smart refresh (`OrcanoClient.get_history_head`, `dhf_build.read_outline_rows`,
+`design/docs/DHF.md` §3c). Call details: `orcanos-api/get-section-data/section-history.md` → *A DOCUMENT's history*.
+
 ## 4a. Opening a document in Orcanos — the PRODUCT TREE link
 
 A `DOC` (structured document — **not** a `DMS` item) is opened in Orcanos's **product tree**, which
@@ -110,8 +193,18 @@ https://app.orcanos.com/orca60/web/332/tree?ItemId=8467
 - Take `Ver_id` and `ItemId` from the DOC's own item URL (same pair), so the rewrite is
   `…/web/{ver}/<anything>/view?…ItemId={id}` → `…/web/{ver}/tree?ItemId={id}`. Used in
   traceability-matrix `dhf_api.doc_tree_url` (DHF document card, document view, branches).
-- ❓ Not yet checked live which pair a **branched** DOC needs (original `8467` in its original version,
-  as in the example, vs. the version's `ID` `16278` in `434`) — confirm on the first click.
+- ⚠️ **A branched DOC: the link, the key and every call use its `ID` IN THAT VERSION, never the original**
+  (product owner, 2026-11-27). DOC-8543 of ver 1.0 was branched into 2.0 (version 434) as **8924**: the
+  Orcanos listing shows `DOC-8924 (8543)`; `…/web/434/tree?ItemId=8543` is an **Orcanos error**, the right
+  link is `…/web/434/tree?ItemId=8924`, and the key to show is **DOC-8924**. The original id is only the
+  grouping key (`Root_Document`). Get the version's ID from a DOC filter run in that version (§3 —
+  `Original_id` → `ID`; live orca60 filter 713: 8543 → 8924 in 434 and 341).
+- ⚠️ **`QW_Get_Object` returns NO `Key` field** (live 2026-11-27, DOC 8924: Name, Status, Category,
+  Allowed Types, DMS Revision … but no Key, no ID column) — a key must be built: `<prefix>-<ID in the
+  version>`, or read from a filter row's `User_Prefix` / `Key` (`DOC-8924 (8543)` → keep `DOC-8924`).
+  Falling back to `DOC-<original>` shows the ver-1 key and a link Orcanos refuses.
+  `GetItemURL(8924)` answers with the DOC's FIRST version (`/web/331/…ItemId=8924`) — rewrite the
+  version to the one you read (traceability-matrix `dhf_build._doc_in_version`).
 - `DMS` items keep the item URL (`/QPackItems/view?Item=DMS…`) — a DMS item is not in the product tree.
 
 ## 5. Status — "is this item done?"
@@ -140,6 +233,8 @@ Mark every one of these unverified in code until a live call has succeeded.
 - [ ] Does each source filter **select `Root_Document`**? If not, say so to the user.
 - [ ] Pool items (empty `Root_Document`) are shown as *pool*, not dropped.
 - [ ] DOC root type and paragraph types read from the tenant, not hard-coded.
+- [ ] Add / place / move under a DOC offers only the DOC's **Allowed type** list (§2a) — `allowed_obj_types`
+      `Code` `|REQ_HD||SRS|`; empty list = not set → fall back, never block.
 - [ ] Recursion uses child `Ver_Id`, a `visited` set, and a depth cap.
 - [ ] Done = `IsActive ∧ IsComplete` from the status table, per type.
 - [ ] Keys link to `ItemURL`; the **DOC** links to the product tree (`/web/{ver}/tree?ItemId=`, §4a).
@@ -149,6 +244,7 @@ Mark every one of these unverified in code until a live call has succeeded.
 ## See also
 - `orcanos-work-items.md` — the item catalogue and identifier traps
 - `orcanos-api/get-children.md` — the call
+- `orcanos-api/get-section-data/section-history.md` — the History call (§4c: a DOC's history = every child change)
 - `orcanos-supplier.md` — another parent → child use: Action Items under a SCAR (same open "create under a parent" question, §6)
 - `orcanos-api/get-item-statuses.md` — the status flags
 - `orcanos-api/qw-get-filter-results.md` — reading `Root_Document` from a filter

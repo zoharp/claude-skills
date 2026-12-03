@@ -285,3 +285,5 @@ which carries labels, picklists and mandatory rules) or
 - [get-children.md](get-children.md) — the containment tree the `Parent_*` / `Root_Document*` fields describe
 - [qw-login.md](qw-login.md) — where type codes, labels and per-type permissions come from
 - `Orcanos-infra` skill — the **conceptual model** behind these fields (what a work item, pool, branch, routing and ECO actually *are*). Read that for the "why"; this file is the "which field".
+
+> **`Not Set` in a combo = empty** (nothing selected; mandatory rules treat it as empty). Rules + spellings: [orcanos-not-set.md](../Orcanos-infra/orcanos-not-set.md).

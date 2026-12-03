@@ -158,6 +158,26 @@ explicitly if the order matters to you.
 
 ---
 
+## A DOCUMENT's history logs every change to the items under it
+
+> **Verified live on `orca60` 2026-11-27** — DOC-8924 (`Item_ID=8924`, `Ver_Id=341`).
+
+A `DOC` (DHF document) records changes made to **any item under it** on its own History, as
+`Item <id or key> changed : …` rows (also `Item SR-27713 Added`, `Child added: SR-27713`, field edits
+such as `Description` / `Name` / `JIRA ID`, and traces: `Add traceability: From TC-27716 to upstream SR-24598`).
+So "did anything in this document change since X?" = **one call with `RecordCount=1`** and compare the
+top row's `Revision` (change #) with the one you stored — the change # only grows. Used by the
+traceability-matrix DHF smart refresh (`OrcanoClient.get_history_head`, `dhf_build.read_outline_rows`):
+~0.8 s per document, run in parallel, instead of re-reading the Documents filter.
+
+- Call it on the DOC's **id in that version** (a branched DOC has another id per version, each with
+  its own history), `Item_Type=DOC`.
+- Compare the **change #**, not `TimeDone` (no time zone; filters' Updated Date may be another clock).
+- Not verified yet: whether **deleting** or **reordering** a child bumps the document's change #
+  (adds, edits and traces do).
+
+---
+
 ## Tags — the snapshots hiding in the `Comment`
 
 When an item is **signed**, Orcanos takes a **tag**: a frozen snapshot of the item at that moment
@@ -316,4 +336,7 @@ and never poll `ViewAttachment`.
 - [section-revisions.md](section-revisions.md) — the sibling section; its `Revision` is the document's letter, this one's is a counter
 - [download-attachment.md](download-attachment.md) — the `orcanos_web_session()` helper the snapshot fetch reuses; same auth, same 200-is-not-success trap
 - [view-attachment-url.md](view-attachment-url.md) — opening a revision's PDF; that access shows up in this log
+- `Orcanos-infra/orcanos-documents.md` §4c — the DOC-history change check in the document model
 - [qw-get-object.md](../qw-get-object.md) — the item's **current** field values (the only side of a description diff the API gives you)
+
+> **`Not Set` in a combo = empty** (nothing selected; mandatory rules treat it as empty). Rules + spellings: [orcanos-not-set.md](../../Orcanos-infra/orcanos-not-set.md).

@@ -298,6 +298,11 @@ keeps filter order for both folders and documents (`doc_control_api._tree_raw`, 
 
 ## Filter_By — SQL WHERE clauses
 
+> ⚠️ **Since 2026-11-26 (live, orca60) Orcanos validates Filter_By:** only columns, comparisons, AND/OR/NOT,
+> brackets, `IS NULL`, `IN (list)`, `LIKE`. Refused with *"Filter_By must be conditions like …"*: `ISNULL()`,
+> `CAST()`, any function, `ID IN (select …)` (incl. `eco_items`, `dbo.fn_GetRootParentByCS21`). Use `ID LIKE '%123%'`
+> and `(a >= x OR (a IS NULL AND b >= x))`. The sub-query examples below no longer work.
+
 `Filter_By` is a SQL WHERE fragment appended to the filter's existing WHERE. Supports standard SQL operators.
 
 ### Examples

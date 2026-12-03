@@ -141,7 +141,29 @@ prompt formatter that surfaces signature gating per transition. It is wired into
 as the read-only `orcanos_get_workflow` tool; the comparison rubric lives beside it as the
 `workflow_sop_conformance` entry in `backend/agent_catalog.py`'s `SKILL_CATALOG`.
 
+Also in **traceability-matrix** `src/backend/asset_workflow.py` (2026-11-26): reuses that project's
+`orcanos_files.open_web_session`, caches per tenant + type + version for 15 min, `parse_chart()` returns `None` for a
+non-Process-Flow page and `{"edges": []}` for "no workflow". Used by Asset Management's *Change status*.
+
 ---
+
+## Enforcing it on writes
+
+`QW_Update_Object` with `{"Status": …}` **ignores the workflow** (any status to any status, live 2026-11-12), and it
+would also skip a transition's signature process. An app that changes status must enforce the flow itself: offer only
+the edges out of the current status, refuse (don't write) an edge whose `process_name` is set — send the user to
+Orcanos — and re-check on the server. When the type has no workflow, define one (Asset Management's default: any
+status → any other, never back to the `[Default Status]` start).
+
+**Live 2026-11-26, orca60 Ver_Id 422:** `ASSET` = 8 states (Active, Inactive, Lost, New, Number Not Used, Ref. Only,
+Repair, Retired), start *New*, 48 edges = every state to every other except back to *New* and New → Retired; no
+signature processes. `CAL` (Calibration Task) = a Process Flow page with no JSON → no workflow.
+
+---
+
+**Who signs:** the edge's `Process_ID` → `ESIGN_Get_Routing_Process_View` lists that process's signers (live 2026-12-01), and
+`ESIGN_Start_Routing` starts it on an item — see [`orcanos-api/esign-routing.md`](../orcanos-api/esign-routing.md) and
+[`orcanos-processes/orcanos-record-signing-process.md`](../orcanos-processes/orcanos-record-signing-process.md).
 
 ## Why this matters for compliance work
 

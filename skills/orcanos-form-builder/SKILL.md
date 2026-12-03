@@ -157,3 +157,5 @@ don't silently implement it unless building a real (non-mockup) form.
 - [orcanos-api/qw-add-item.md](../orcanos-api/qw-add-item.md) — submitting the item a real form would build
 - `ui-ux` — design tokens and component patterns used for rendering
 - `artifact-design` — required reading before writing mockup HTML
+
+> **`Not Set` in a combo = empty** (nothing selected; mandatory rules treat it as empty). Rules + spellings: [orcanos-not-set.md](../Orcanos-infra/orcanos-not-set.md).
