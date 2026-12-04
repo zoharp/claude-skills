@@ -92,7 +92,7 @@ e-signature, routing, filters and dashboards from the rest of the platform.
 | Code | Type | Role in the process | Evidence |
 |---|---|---|---|
 | `DMS_ITEM` | **DMS Item** | The controlled document. Carries the **Training Details** section that drives everything. | `DMS-6119` [RU p5], `ORCA-29757` [TC p14] |
-| `USRP` | **User Profile** | The employee e-record. Also the **training file** view. | `USRP-29762` [TC p17, p19] |
+| `USRP` | **User Profile** | The employee e-record. Also the **training file** view. | `USRP-29762` [TC p17, p19]. Lives in the **Training Management** project, pool; creating one per user: `Orcanos-infra/orcanos-user-profile.md` |
 | `JD` | **Job Description** | Connects a person to the list of job descriptions. **This is likely the real role vocabulary — see §12.** | [TC p5, p15 nav] |
 | `TRN` | **Training Record** | Created for each training process. The QA-signed compliance record. | `TRN-29755`, `TRN-5966` [TC p11], [RU p3] |
 | `TRN_TSK` | **Training Task** | One per trainee. Signed by the trainee. | `TRN_TSK-29761`, `TRN_TSK-29778` [TC p15, p19] |

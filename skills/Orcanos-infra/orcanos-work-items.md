@@ -103,6 +103,9 @@ A `TRN_TSK.Assigned To` (and any other assignment field) holds the **user id**. 
 work-item id matches nothing and **raises no error** — the report simply reads as though nobody has
 any assigned work.
 
+> **Creating one:** `orcanos-user-profile.md` — `QW_Add_Object` takes the user **name** in `Assigned_to`
+> (the user id is refused), and a trigger then fills Name + Job Title from Admin → Users.
+
 > Generalise this: **"which item is it" and "who is it" are different keys.** Any work item that
 > stands for a person or an assignment has both.
 

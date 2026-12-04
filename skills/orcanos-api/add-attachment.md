@@ -105,3 +105,8 @@ is ignored there.
 > (name, description, path `…/OBJECT_27499_portal_probe.txt`). Leftover on SCAR-27499 (test item, to delete).
 > Supplier Portal Phase 3 (2026-11-13, `supplier_portal_certs.attach_files`): an accepted certificate's file goes on the
 > **Supplier** item (`Object_Type=OBJECT`), the returned `Data.ID` kept as the attachment id — on a SUPLR item **unverified live**.
+> Doc Review **Save to Orcanos** (2026-12-03, traceability-matrix `review_api.save_record_to_orcanos`): the review record
+> PDF goes on the reviewed **DMS item's Attachments tab** with `Object_Type=OBJECT` (never `DMS` — that would make it a
+> new revision of the document), `Attachment_Description` = the review details in plain text (≤ 1,900 chars), read back by
+> `Attach_name` on `QW_Get_Section_Data` Attachments (`Item_Type=DMS`, the review's `Ver_Id`). **Unverified live**: an
+> OBJECT upload on a DMS item, and whether an Approved / frozen DMS item refuses it.

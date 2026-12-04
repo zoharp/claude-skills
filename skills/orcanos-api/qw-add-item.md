@@ -168,7 +168,7 @@ Reference implementation: `_expand_custom_fields()` in `backend/api.py`.
 | `Parent_ID` | string | Parent item location; defaults to the project. **Verified live 2026-11-06 (orca60):** `Insert_to_Pool: "N"` + `Parent_ID` = a paragraph (PAR) id creates the item UNDER that paragraph — `Get_Children(PAR)` lists it and its filter row carries the document's `Root Document Id` (22 User Requirements under PAR-16277, doc 8467, version 434). Contrast: `QW_Update_Object` + `Parent_ID` on an EXISTING item answers success but does not move it. A **paragraph** (`Object_Type` *Paragraph* = `REQ_HD`) under a paragraph or the DOC is the same body — traceability-matrix DHF ＋ (2026-11-27), **not yet verified live**. Under a DOC offer only its **Allowed Types** (`Orcanos-infra/orcanos-documents.md` §2a). |
 | `Status`, `Priority`, `Category` | string | Workflow defaults are used if omitted |
 | `Release_Version`, `Build_Version` | string | Extra version components (default `0`) |
-| `Assigned_to` | string | Username |
+| `Assigned_to` | string | **User name** (the Assigned To option's *label*), never the user id (*code*) — `"114"` answered *Specified assigned user could not be found: 114.* (HTTP 500), `"Aidan.Anastario"` worked (live, US tenant, 2026-12-03). User Profiles: `Orcanos-infra/orcanos-user-profile.md` |
 | `Created_date`, `Start_Date`, `Due_date` | string | Send **`yyyy-MM-dd`** — `QW_Update_Object` refused a dd/mm/yyyy date live (orca60, 2026-11-26: "please enter date in yyyy-MM-dd format"), even though the tenant displays dd/mm/yyyy |
 | `CS1_Name`…`CS60_Name` / `CS1_value`…`CS60_value` | string | Up to 60 custom fields |
 | `SkipIfNameExists` | string | `"Y"` to avoid creating a duplicate by name |

@@ -67,7 +67,21 @@ Used by traceability-matrix `src/backend/source_item.py` (Critical Note #98).
 
 ## Dynamic description — `IsParseDynamicFilter: 1`
 
-Source: **[PO]** product owner (user), 2026-12-03. **Not run live yet.**
+Source: **[PO]** product owner (user), 2026-12-03. **Verified live on orca60 2026-12-03** (SUPLR-25937, Ver_Id 422 — a
+Supplier whose Description is a template; no orca60 PRT has one):
+
+- The rendered HTML comes in **`dynamic_description`**. `Description` stays the RAW template with either flag. With `0`,
+  `dynamic_description` is a stub (`![CDATA[<b>data</b>]]`); with `1` it is the filled-in page (3.4 KB vs 4.4 KB raw).
+  Strip the `![CDATA[…]]` wrapper.
+- Values replace the `<a name="FIELD_…">` anchors (no anchors left). A combo with no value prints **`Not Set`** (or
+  `please select`) — treat as empty (Note #143).
+- A `FILTER_` anchor renders as its rows, or, with none, Orcanos's own line
+  `<b>No <i style='color:red;font-size:14px;'>Supplier Annual Review</i> were found.</b>`.
+- **Encoding is broken in the rendered text:** `&nbsp;` comes as a raw Latin-1 `0xA0` byte (invalid UTF-8 → `�` U+FFFD
+  after JSON decoding — replace it with a space), and `&quot;` inside a `style="…"` comes as a bare `"`, so the
+  attribute is malformed. Parse it with a forgiving HTML parser and drop the style attributes — never splice it as is.
+- ~2.7 s per call on orca60 (one filter in the template). Run several in parallel, not one per row in a loop.
+- Used by traceability-matrix BOM export *Include Part eForm* (`POST /api/bom/eforms`).
 
 A Description can be a **smart template** ([Orcanos-infra/orcanos-smart-description.md](../Orcanos-infra/orcanos-smart-description.md)):
 HTML with `<a name="FIELD_<code>">` (a field of this item) and `<a name="FILTER_<id>" obj-type=… version_id=…>`
