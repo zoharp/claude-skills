@@ -288,6 +288,7 @@ https://app.orcanos.com/orca60/web/341/items/listing?Item=MR_REQ&FilterId=863
 ---
 
 ## See also
+- [`orcanos-external-app-integration`](../orcanos-external-app-integration/SKILL.md) — **Open from Orcanos**: signed launch (token + account_origin) and HMAC-signed API calls (`Authorization: Bearer`, `X-App-Id`, `X-Timestamp`, `X-Signature`) instead of Basic user:password
 - API reference: https://help.orcanos.com/knowledgebase/
 - Rate limits: (check documentation)
 - Orcanos QMS project backend proxy: `backend/api.py`
