@@ -110,3 +110,8 @@ is ignored there.
 > new revision of the document), `Attachment_Description` = the review details in plain text (≤ 1,900 chars), read back by
 > `Attach_name` on `QW_Get_Section_Data` Attachments (`Item_Type=DMS`, the review's `Ver_Id`). **Unverified live**: an
 > OBJECT upload on a DMS item, and whether an Approved / frozen DMS item refuses it.
+
+> **Formal DHF PDF (traceability-matrix, 2026-12-04, `dhf_formal_api.attach_to_dms`):** the generated PDF → an EXISTING DMS
+> item with `Object_Type=DMS`, `Attachment_Type=FILE`, `KeepOldName=NO`, the person's own login; then Revisions read back
+> (`Ver_Id` parsed from `GetItemURL`'s `/web/{ver}/`): newest `Attach_name` = the file → *revision*, else *attachments*
+> (the 2026-11-07 Draft behaviour above). **Unverified live** — first run: a Draft and an Approved DMS item on orca60.

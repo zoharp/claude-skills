@@ -51,6 +51,24 @@ values. Unlike `QW_Update_Object`, there is **no `View_Version`** and **no name 
 
 ---
 
+## ⚠️ Reported on a customer sandbox, not yet explained (2026-12-04)
+
+From the Jira connector on a customer sandbox (`QW_Add_Defect` + `QW_Update_Defect`, `IsSuccess` true):
+- **Some custom-field pairs are silently not saved.** *Jira Issue* (CS209) saved; *Cause* (CS630), *Testing
+  Instructions* (CS634), *Environment* did not, whether the value was plain or HTML, with the same field settings.
+  The same fields save from the Orcanos edit form. On orca60 a title always points to ONE CS field across all
+  types (read-only check, 30 types), so a likely cause is a **title used by two different CS fields** on that
+  tenant (e.g. *Cause* on CAPA too), resolved to the wrong one. Unproven — needs a server log.
+  **Live on orca60 DEFECT-2852 (2026-12-04): the same call works** — three pairs in one `QW_Update_Defect`
+  (text `JIRA ID`, richEditor `Compliance Impact` with `<p>…<b>…</b></p>`, text `TFS ID`) all read back exactly;
+  `""` clears a custom field. So the mechanism is fine; the fault is tenant-specific.
+- **`Fixed_version` was shifted:** `0.6.11.500` → `00.00.006.0011`, while `Found_version` `0.6.11.494` →
+  `00.06.011.0494` (correct). The connector sends both unchanged, so the parsing is server side.
+  **orca60 does NOT reproduce it:** `Fixed_version` `0.6.11.500` → `00.06.011.0500` via `QW_Update_Defect`
+  (2026-12-04). Not tried on `QW_Add_Defect`.
+- Calculated fields on a DEFECT (`/web/items/calculateworkitemformulafield`) answer `There is no row at position 0.` —
+  the same message as `QW_Update_Object` on a defect id: the calculation reads the work-item table.
+
 ## ⚠️ Status ignores the workflow
 
 `QW_Get_Item_Add_Edit` offered only `Open` as the next status, yet `QW_Update_Defect` accepted

@@ -82,6 +82,10 @@ Supplier whose Description is a template; no orca60 PRT has one):
   attribute is malformed. Parse it with a forgiving HTML parser and drop the style attributes — never splice it as is.
 - ~2.7 s per call on orca60 (one filter in the template). Run several in parallel, not one per row in a loop.
 - Used by traceability-matrix BOM export *Include Part eForm* (`POST /api/bom/eforms`).
+- Used by traceability-matrix **formal DHF PDF** (2026-12-04, `dhf_formal_api._fill_dynamic`): any item type in a DHF
+  document whose Description holds `FIELD_` / `FILTER_` → this call with `IsParseDynamicFilter: 1`, `Item_Type` = the outline
+  node's type code (else the key prefix), `Ver_Id` = the **DOC's** version; empty `dynamic_description` = not filled → a note
+  is printed, never the raw template. **Unverified live** on non-PRT types (SRS, paragraphs).
 
 A Description can be a **smart template** ([Orcanos-infra/orcanos-smart-description.md](../Orcanos-infra/orcanos-smart-description.md)):
 HTML with `<a name="FIELD_<code>">` (a field of this item) and `<a name="FILTER_<id>" obj-type=… version_id=…>`

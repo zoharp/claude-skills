@@ -332,6 +332,8 @@ and never poll `ViewAttachment`.
 ---
 
 ## See also
+
+- [../create-tag.md](../create-tag.md) — **create** a tag yourself (`Create_Tag_Web`, a baseline of one item) — it then shows here.
 - [qw-get-section-data.md](qw-get-section-data.md) — the endpoint, params and shared envelope
 - [section-revisions.md](section-revisions.md) — the sibling section; its `Revision` is the document's letter, this one's is a counter
 - [download-attachment.md](download-attachment.md) — the `orcanos_web_session()` helper the snapshot fetch reuses; same auth, same 200-is-not-success trap

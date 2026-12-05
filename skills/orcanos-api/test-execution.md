@@ -86,6 +86,14 @@ and confirm the statuses changed. Treat `IsSuccess: true` alone as unproven.
   test cases in a set (JSON, paged).
 - `RemoveTestFromExecutionSet` takes `{Version, ExecutionSetID, TestCaseID, LineID, KeepRunHistory: "Y"|"N"}`.
 
+## Read-only use: a set's pass / fail counts (traceability-matrix DHF Releases, 6.0.0, 2026-12-04)
+A release page shows the results of the execution sets that make up its test report. It calls
+`Get_Execution_Run_Details_XML` with `{Execution_Set_ID, Type: "Auto", convertHTMLtoText: true}` (other filters empty)
+and counts `<LastRunStatus>` per `TestInExecLine`: `PASS`, `FAIL`, anything else = not run. **Nothing is recorded back** —
+the `Run Name` the read makes up is thrown away. The answer is raw XML; the client also accepts it wrapped in a JSON string.
+Code: `orcanos_client.get_execution_xml`, `release_engine.parse_exec_xml`. **Not yet run against a live set** (fakes only) —
+when it is, note here whether a set with manual tests needs `Type: "Manual"` to list them.
+
 ## See also
 - [QW_Add_Step](qw-add-step.md): how the test case's steps were created (their order = the step mapping)
 - [`validation-pack`](../validation-pack/SKILL.md): where the local results and the protocol (STR) live
