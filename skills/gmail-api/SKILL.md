@@ -37,6 +37,10 @@ Note: `gmail.modify` technically also allows sending; the app's guarantee comes 
 | `users.history.list` | `GET /history?startHistoryId=<cursor>&maxResults=500&pageToken=` | `history[].messages[{id,threadId}]`, `historyId` (new cursor), `nextPageToken`. **In use (0.1.2)**: `sync.run_update` (via `refresh.py`: app Scan now, auto-update every 15 min, `scan.bat`) re-fetches only those threads with `threads.get`. A **404** means the cursor expired (about a week) → fall back to the date-window scan. Cursor = `getProfile.historyId` saved only after a **complete** window scan. Verified against the fake adapter only; live run pending. |
 
 Body: walk `payload.parts` recursively; prefer `text/plain`, else strip `text/html`; base64**url** decode with padding.
+**Quirk (seen live, Orcanos Mail D82):** Stripe-style invoices (e.g. Supabase) send a `text/plain` part that holds only the
+subject; the real text (amount, *Visa ending in 4242*) is only in `text/html`. So prefer plain **unless it is a stub**: equal to
+the subject, or under 300 chars while the HTML text is over 3× longer → use the HTML text. The `snippet` still has the opening
+sentences (useful to repair saved stub bodies without a Gmail call).
 Headers used: From, To, Cc, Reply-To, Subject, Message-ID, In-Reply-To, List-Unsubscribe, List-Id, Precedence, Auto-Submitted.
 `after:`/`before:` take dates in the **account's** timezone at day granularity — re-filter by `internalDate` for exact windows.
 

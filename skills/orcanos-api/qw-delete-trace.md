@@ -137,3 +137,9 @@ async def delete_relation(base, auth, source_key, target_key, custom_code=False)
 - [qw-add-trace.md](qw-add-trace.md) — create a relation
 - [qw-get-object-relations.md](qw-get-object-relations.md) — read an item's relations (verify a delete)
 - [qw-login.md](qw-login.md) — permission letters
+
+## Live note (2026-12-08, orca60) — traces of a DELETED item can't be removed
+After `QW_Delete_Object` (recycle bin) the item's traces still show on its partners (`QW_Get_Object_Relations`, risk walk:
+*Result not read — not in a test filter*). Removing them afterwards is refused every way: `QW_Delete_Relation`
+→ *"Item T_CASE-8788 is deleted"* / *"Item is deleted and cannot be updated"*; `QW_Delete_Relation_Custom_Code` → *"Item
+TC-8788 does not exist"*. **Delete the traces BEFORE deleting the item** (or restore it from the recycle bin first).

@@ -70,6 +70,8 @@ async def delete_object(base, auth, item_id, ver_id, all_versions=False):
 ```
 
 ## See also
+- **⚠️ Before writing — [`../Orcanos-infra/orcanos-change-rules.md`](../Orcanos-infra/orcanos-change-rules.md)**: every add / edit / delete checks ALL the rules (letter, readable, In Work, Approved, frozen incl. status, container) — never just one or two.
+
 - [qw-delete-trace.md](qw-delete-trace.md) — delete only a traceability link
 - [qw-get-object-view.md](qw-get-object-view.md) — read back / Freeze flag
 - [qw-update-item.md](qw-update-item.md) — the edit counterpart

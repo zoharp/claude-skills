@@ -120,12 +120,18 @@ async function addTestCaseWithSteps({ baseUrl, authHeader, projectId, major, min
 - `DeleteStep {ItemId, ObjectType: "OBJECT", StepNumber: "2"}` → *Step deleted successfully.*; a step that does not
   exist → `IsSuccess: false`, *Step was not found.* — so "delete step 1 until not found" clears an item's steps
   (steps renumber after a delete), which is how `validation/scripts/sync_orcanos.py` rewrites them.
-- Steps cannot be read back: `QW_Get_Section_Data` answers *Section not supported.* for `Steps`.
+- `QW_Get_Section_Data` answers *Section not supported.* for `Steps` — read steps with [GetStepList](get-step-list.md) (live 2026-12-06).
 
 ---
+
+## Used in
+- traceability-matrix `dhf_steps.write_steps` — DHF document view Edit form rewrites a test's steps (diff vs
+  [GetStepList](get-step-list.md); UpdateStep changed ones, QW_Add_Step appends with `LowerLimit` / `UpperLimit`,
+  DeleteStep the tail). 2026-12-06, fakes only.
 
 ## See also
 - [Main Skill](SKILL.md) — Base URL, auth
 - [QW_Add_Object](qw-add-item.md) — Create the test case first
+- [GetStepList](get-step-list.md) — Read a test case's steps back
 - [Test execution](test-execution.md) — Record a run's per-step results in an Execution Set
 - [Get_AI_Response](ai-get-response.md) — Ask Paul generates the steps this endpoint materialises

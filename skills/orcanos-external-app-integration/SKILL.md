@@ -230,6 +230,8 @@ Use built-in crypto; do not add third-party crypto packages.
 5. Random 401s on one server: clock off by \> 5 minutes (NTP); milliseconds instead of seconds.  
 6. Never matches: `\r\n`, trailing newline, uppercase hex, base64-decoded secret, secret with whitespace.  
 7. Worked, then 401 everywhere: user logged out of Orcanos or idle → relaunch. Orcanos support can see the exact reason in the server log: send them the time, the account and the App Key.
+8. Relaunch from the same Orcanos session bounces straight to the app's login screen: Orcanos sends the **same token** on every launch from one Orcanos session. If the app remembers "this token was refused" (to end sessions after an Orcanos 401), it must **forget that the moment a launch's QW_Login confirms the token** — otherwise the new session is ended on its first request (traceability-matrix `orcanos_launch.clear_ended`, seen live 2026-12-07).
+9. Orcanos logout leaves the app "signed in" with every page showing an error: end the session on the server at the first Orcanos 401, **and** make the app's session check (status endpoint) answer 401 too, and have the frontend turn any 401 into one status check → login screen with the reason (traceability-matrix `utils/sessionGuard.js`, 2026-12-07).
 
 ---
 

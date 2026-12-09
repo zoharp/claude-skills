@@ -54,6 +54,12 @@ Data.Total_records / Current_page / Page_size / Info
 
 ## ⚠️ `Order` is alphabetical, not the column order
 
+> **2026-12-09, live orca60 filter 763 (8 columns):** there `Order` **was** the column position, exactly the filter's
+> column list (`xmlFields` from [QW_GetFilter_Add_Edit](qw-getfilter-add-edit.md)): Key 0, Name 1, Status 2, Assigned
+> To 3, Created Date 4, Created By 5, Updated Date 6, Updated By 7. The alphabetical run below was seen on a filter with ~48
+> fields. Which rule holds when is open. The column order you can trust is `xmlFields`. A filter **saved through
+> the API** returns every column with `Order: "999"`, `Visible: "N"` ([QW_Save_Filters](qw-save-filters.md)).
+
 Verified across the full 46-field sample: `Order` **0–3 are pinned** — `0` Key, `1` Name,
 `2` Status, `3` Traced Items Info — and **4–48 are strictly alphabetical by `Title`**
 (Approval Duration, Approved Date, Assigned To, Category, Completion Date, …, Work Item Type).

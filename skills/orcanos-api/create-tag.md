@@ -71,8 +71,10 @@ async def create_tag(base, auth, item_id, ver_id, name):
 ## Used by
 
 traceability-matrix — **DHF document review** (2026-12-04): starting a review of a DHF document (and every new
-round) tags the DOC first, `Tag_Name` = `Review <review name> R<round> <yyyy-mm-dd HHMM>`; a refused tag stops the
-start (the baseline is required). Client `OrcanoClient.create_tag()`, module `src/backend/dhf_review.py`.
+round) tags the DOC, `Tag_Name` = `DOC-8924_Review_R1_20261204-153000_<review name>`. **Since 2026-12-06 the tag runs in
+the background** (FastAPI `BackgroundTasks`, after the answer — the user doesn't wait): the round records pending → ok /
+failed + Orcanos's reason, a failed tag is retried with the SAME name (an *already exists* answer = created, in case
+the first answer was lost). Client `OrcanoClient.create_tag()`, module `src/backend/dhf_review.py` (`tag_round`).
 
 See also: [qw-get-object-view.md](qw-get-object-view.md) (Freeze flags), [esign-routing.md](esign-routing.md)
 (signing also creates a tag), [get-section-data/section-history.md](get-section-data/section-history.md).

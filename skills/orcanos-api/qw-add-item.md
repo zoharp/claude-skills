@@ -237,6 +237,8 @@ async function addObject({ baseUrl, authHeader, projectId, major, minor, name, d
 ---
 
 ## See also
+- **⚠️ Before writing — [`../Orcanos-infra/orcanos-change-rules.md`](../Orcanos-infra/orcanos-change-rules.md)**: every add / edit / delete checks ALL the rules (letter, readable, In Work, Approved, frozen incl. status, container) — never just one or two.
+
 - [Main Skill](SKILL.md) — Base URL, auth, common patterns
 - [QW_Login](qw-login.md) — Projects, versions, and `Item_type[].Code`
 - [QW_AddRelation](qw-add-trace.md) — Link the new item to its parent

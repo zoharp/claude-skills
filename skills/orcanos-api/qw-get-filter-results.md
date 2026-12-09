@@ -64,7 +64,30 @@ See [Pagination & Return Types](#pagination--return-types) section below for ful
 | `IsNewPaging` | string | No | **MUST be `"0"`** (string) for correct pagination with Total_records |
 | `IsReturnPageCount` | string | No | **MUST be `"yes"`** (string) to get both rows AND accurate total count. NOT "0" or "1" |
 | `DashboardItemId` | string | No | Dashboard context (optional) |
-| `IncludeProtectedCol` | string | No | Include protected columns in response |
+| `IncludeProtectedCol` | string | No | Swagger type **bool**: `true` = include the **protected columns of DMS items**. Default false |
+
+**Live answers (orca60, 2026-12-09, filter 763, Version 434)**: every answer is HTTP 200, so read `IsSuccess` + the TYPE of `Data`:
+
+| Case | `IsSuccess` | `Data` |
+|---|---|---|
+| Rows | true | object `{Object[], Total_records, Current_page, Page_size, Info}` (all strings) |
+| No matching rows (`Filter_By` matches nothing) | true | **string** `"No results found"` (= `Message`) |
+| **Filter id doesn't exist / was deleted** | **true** | **string** `"No filters found"`. ⚠️ looks like success: a panel on a deleted filter goes silently empty |
+| `Filter_By` with anything but conditions (`1=1; drop table x`) | false, HttpCode 500 | `"Filter_By must be conditions like: Field_name like N'%text%' AND Status = N'Open' (only columns, comparisons, AND/OR/NOT, brackets, IS NULL, IN)."` (≤ 4000 chars) |
+| `Order_By` **bare** `Obj_name desc` | true | rows (accepted) |
+| `Order_By` **bracketed** `[Obj_name] desc` | false, 500 | XMLError *An unexpected error occurred…* |
+| `IsNewPaging "1"` + `IsReturnPageCount "1"` | true | **empty string** `""` (confirms the pagination rule above) |
+| Version not yours / unknown (`Version_id 1`) | false, 500 | `"Version not found. "` |
+| **No `Item_Type`** | false, 500 | XMLError *Object reference not set to an instance of an object.* → treat `Item_Type` as **required** |
+| `IncludeProtectedCol: true` on SRS | true | same fields (only matters for DMS) |
+
+Per row: `{Id, Type, Allow_edit, Version, Allow_branch, Freeze, Field[]}`. `Version` is the item's **own** version
+(341), not the `Version_id` you sent (434). `Field[]` = the 7 plumbing fields (`ID`, `Original_id`, `IsHead`, `IsBranch`,
+`IsLink`, `DMS_Revision`, `DMS_Routing_State`, all `Visible: "N"`) + the filter's columns.
+
+⚠️ **Columns of a filter saved through [QW_Save_Filters](qw-save-filters.md) come back `Visible: "N"`, `Order: "999"`**.
+A web-made filter returns them `Visible: "Y"` with `Order` = position in its column list (763: Key 0, Name 1, Status 2, Assigned To 3, …).
+Code that hides `Visible: "N"` shows no columns for an API-made filter (open, 2026-12-09).
 
 ---
 
@@ -441,6 +464,7 @@ async function fetchItems({
 - [Work Item List Automation](../Orcanos-infra/orcanos-work-item-list-automation.md) — a list field based on work items comes back as its **shown text** (e.g. `25937-Test supplier`), never the stored item ID
 - [../Orcanos-infra/orcanos-smart-description.md](../Orcanos-infra/orcanos-smart-description.md) — a Description column may hold a smart **template** (`FIELD_` / `FILTER_` anchors), not text
 - [Main Skill](SKILL.md) — Base URL, auth, common patterns
+- [QW_GetFilter_Add_Edit](qw-getfilter-add-edit.md) / [QW_Save_Filters](qw-save-filters.md) / [QW_Delete_Filter](qw-delete-filter.md) — read, create / change, delete the filter itself
 - **[Filter-result fields](filter-result-fields.md)** — the full `Field[]` dictionary: what every returned column means, per-field `Text` semantics, the `Order` / `Web_order` traps, and the item envelope (`Type` / `Version` / `Freeze` / `Allow_edit`)
 - [QW_Login](qw-login.md) — Authenticate and fetch projects/versions
 - [QW_Get_Item_Add_Edit](qw-get-item-add-edit.md) — resolve a **custom** field that isn't in the dictionary

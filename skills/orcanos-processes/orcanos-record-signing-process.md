@@ -71,5 +71,7 @@ After Approve the e-sign window stays on the item: the opener closes it once a p
 - `Next_signee` must be **selected by the filter**, or every row reads "nobody due".
 
 ## See also
+- **⚠️ Before writing — [`../Orcanos-infra/orcanos-change-rules.md`](../Orcanos-infra/orcanos-change-rules.md)**: every add / edit / delete checks ALL the rules (letter, readable, In Work, Approved, frozen incl. status, container) — never just one or two.
+
 - [orcanos-api/esign-routing.md](../orcanos-api/esign-routing.md) · [orcanos-api/my-tasks-and-esign.md](../orcanos-api/my-tasks-and-esign.md)
 - [orcanos-document-control-process.md](orcanos-document-control-process.md): DMS routing states

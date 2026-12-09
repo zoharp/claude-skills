@@ -95,5 +95,6 @@ Code: `orcanos_client.get_execution_xml`, `release_engine.parse_exec_xml`. **Not
 when it is, note here whether a set with manual tests needs `Type: "Manual"` to list them.
 
 ## See also
+- [GetStepList](get-step-list.md): read a test case's steps outside an execution set
 - [QW_Add_Step](qw-add-step.md): how the test case's steps were created (their order = the step mapping)
 - [`validation-pack`](../validation-pack/SKILL.md): where the local results and the protocol (STR) live

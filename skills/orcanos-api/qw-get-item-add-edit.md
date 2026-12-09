@@ -125,6 +125,10 @@ field returns a single object, not a 1-element array — wrap with `ensureArray(
 | `SelectedText` / `MultiSelectText` | Populated for single/multi-select combobox current selections where applicable. |
 | `edit_ind` | Non-null (e.g. `"1"`) marks a field as editable in Edit mode; check per-instance — not all field types set this. |
 | `tooltip` | Help text to show near the field label, if any. |
+> ⚠️ **Mandatory rules are per PROJECT** (2026-12-08, product owner): `is_mandatory` and the dependent rule answer for the
+> `Project_id` you send. The same item type can be mandatory in one project and not in another — never show one project's
+> answer as the type's rule (e.g. in an admin form designer that covers every project).
+
 | **`is_mandatory`** | `"1"` = field is always required to submit the form. `"0"` = not unconditionally mandatory (may still become mandatory conditionally — see below). |
 | **`mandatory_value`** | When set, the field is only mandatory if its *own* current value matches/doesn't match this — used together with `is_mandatory` for self-referential mandatory rules on some item types. |
 | **`dependent_field_name`** | Name of *another* field whose value controls this field's mandatory state. Empty = no dependency. |
@@ -208,3 +212,5 @@ CODE in `Data.Dms_routing_state`, e.g. `DRAFT`, at the top of Data, with no form
 - [QW_Add_Object](qw-add-item.md) — submit the item using this form's field names/values
 - [QW_Get_Object](qw-get-object.md) — read an existing item's current field values (Text-only, no form metadata)
 - Mandatory field rule doc: https://help.orcanos.com/knowledgebase/mandatory-field-rule/
+
+See also: [work-item-fields.md](../admin/SKILL.md) — Add_Edit can't rebuild a form's LAYOUT (no columns / full width / sections); form design + list value writes (colour trap) are there.

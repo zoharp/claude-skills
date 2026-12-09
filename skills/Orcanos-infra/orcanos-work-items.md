@@ -281,3 +281,6 @@ Three things to remember when reading it:
 | Creating an item and tracing it | `orcanos-api/qw-add-item.md`, `qw-add-trace.md` |
 | Supplier, SCAR, Action Item (QMS E-Forms) | `orcanos-supplier.md` · process `orcanos-processes/orcanos-supplier-process.md` |
 | The relations graph vs the children tree | `orcanos-api/qw-get-object-relations.md`, `get-children.md` |
+
+
+See also: [Admin APIs — design a type's form, fields, lists](../admin/SKILL.md)

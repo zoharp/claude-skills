@@ -36,16 +36,25 @@ Auth: same options as every endpoint — see [SKILL.md](SKILL.md).
 | `ProjectId` | integer | **Yes** | The project's numeric id, e.g. `7506`. |
 | `ItemType` | string | **Yes** | The work-item **DESCRIPTION / Label** — e.g. `Software Requirement`, `Test Case`. ⚠️ **Not** the original code (`SRS`, `T_CASE`) and **not** the custom-code prefix (`SR`). This scopes which filters come back. |
 
-> 🐛 **This is the trap.** `GetFilterList` matches on the type's **display name**, unlike almost
-> every other Orcanos endpoint (`get_filter_results`' `Item_Type`, `GetItemURL`'s `Item`, the
-> relation keys — those all take the **code**). Passing the code here does **not** error: it
-> returns **`200` with an empty array**, which is indistinguishable from "this project has no
-> saved filters" — so the picker silently degrades to a manual ID input and the bug reads as
-> "the tenant doesn't have the API". Resolve the Label from `QW_Login` →
-> `Data.Projects.Project[].Item_type[].Label` for the code you hold, and send that.
+> 🐛 **The type string (re-checked live, orca60 2026-12-09).** `GetFilterList` matches the type's **display
+> name (Label)**, **case-insensitively** (`software requirement` works), unlike almost every other Orcanos endpoint
+> ([QW_Get_Filter_Results](qw-get-filter-results.md)' `Item_Type`, [QW_GetFilter_Add_Edit](qw-getfilter-add-edit.md)'
+> `WorkItem`, `GetItemURL`'s `Item` all take the **code**). Today a wrong string is **HTTP 400
+> `{"Message":"Enter a valid ItemType."}`** (`DOC`, `T_CASE`, `SR`, `xyz`), no longer a silent empty list as in 2026-09.
+> But **some codes are accepted**: `SRS` and `ASSET` return the same list as their label. `ASSET` is explained by the
+> case-insensitive match on *Asset*; `SRS` is not (Q). Always send the Label from `QW_Login` →
+> `Data.Projects.Project[].Item_type[].Label` for the code you hold.
 
-The swagger form for this endpoint shows exactly two fields: **ProjectId** and **ItemType**.
-There is **no version parameter** — filters are scoped by project + type only.
+| `IncludeFilterLabels` | string | no | `"0"` (default) or `"1"` = also fill the filter **label (folder)** fields `LabelID` / `LabelName` / `FilterLabelMappingUserID` (swagger 2026-12-09; anything else → 400) |
+
+There is **no version parameter** — filters are scoped by project + type only. The user must be a member of the project.
+
+**Swagger (orca60, 2026-12-09) errors:** HTTP 400 `ProjectId must be an integer.` / `Please enter a valid value for
+IncludeFilterLabels…` / `Enter a valid ItemType.` / `The work item is not active.` / `The project associated with this item is
+not active.` Per swagger `ProjectId` comes back as `"All"` for an all-projects filter and `ObjType` `"ALL"` for every type —
+orca60 has been seen answering `-1` (number); accept both. `IsSystemFilter` true = not editable / deletable.
+`IsEditRights` 1 = the caller may change it. Edit / delete: [QW_GetFilter_Add_Edit](qw-getfilter-add-edit.md),
+[QW_Save_Filters](qw-save-filters.md), [QW_Delete_Filter](qw-delete-filter.md).
 
 ---
 
@@ -91,7 +100,17 @@ endpoints return. The presence of a top-level array is itself the "API is availa
 | `Name` | Human label to show in the dropdown. **Not unique** — show the id alongside it (e.g. `My Filter (#760)`). |
 | `ProjectId` | The project the filter belongs to. **`-1` means an embedded / global filter** that applies to every project — these are always returned. Otherwise it's a specific project id. |
 | `ObjType` | `"ALL"`, or a specific original **code** (e.g. `"SRS"`) — note the response speaks codes even though the *request* takes the label. Because you pass `ItemType`, the server already returns the applicable set (ALL + that type) — **no client-side `ObjType` filtering needed.** |
-| `Public` | `"Y"` / `"N"`. |
+| `Public` / `Private` | `"Y"` / `"N"`. Public = Y/N; **shared** with groups = both `N` (live 881). (Swagger says `"1"`/`"0"`; orca60 answers Y/N) |
+| `Owner` | User name of the owner (`orca`, `Guest`, …) |
+| `LabelID` / `LabelName` | The filter **label (folder)**, only with `IncludeFilterLabels=1` (else `0` / `""`). orca60: 1 *All filters*, 2 *Favorite*?, 3 *Embedded*, *Training Filters*. A filter saved with no label lands in 1 *All filters* |
+| `FilterLabelMappingUserID` | With labels on: the user id the label mapping belongs to (`19` = orca on *Embedded* / *Favorite*), `0` on *All filters* (Q) |
+| `IsSystemFilter` | `false` on all 56 orca60 filters. True = can't be changed / deleted |
+| `IsEditRights` | `1` = the caller may change it (all `1` for the admin `orca`) |
+| `IsDesktop` / `ReportLevel` | Always `0` / `""` on orca60 (Q) |
+
+**`ProjectId` is the STRING `"All"`** for an all-projects filter and the project id as a string (`"7509"`) otherwise
+(live 2026-12-09; older notes in this file show `-1`, which is what the editor uses). Accept both. On orca60 every
+pre-existing filter was `"All"`.
 
 ---
 
@@ -102,7 +121,10 @@ Infer availability; do not assume it:
 | Result | Interpretation | Action |
 |---|---|---|
 | `200` + JSON **array** | API available | Show the dropdown |
-| `200` + **empty** array | Either no filters, **or you sent the code instead of the description** | Check `ItemType` first — see the trap above |
+| `200` + **empty** array | No filters (in 2026-09, a code instead of the label also gave this) | Check `ItemType` |
+| `400` `Enter a valid ItemType.` | The type string matches no label (usually a code was sent) | Send the Label |
+| `400` `ProjectId must be an integer.` / `…IncludeFilterLabels… 0 or 1.` | Bad parameter | Fix the call |
+| `200` + **object** `{IsSuccess:false, Data:"Permission issue.", Message:"User is not authorized to item project.", HttpCode:403}` | Not a member of the project (live, ProjectId 1). ⚠️ The only answer of this call that **is** wrapped | Show the message; don't treat it as "API missing" |
 | `404` | Endpoint not on this tenant | **Fall back to a manual filter-ID input** |
 | Any other non-200, or a non-array 200 body, or a transport error | Can't use it | **Fall back to a manual filter-ID input** |
 | `401` | Session expired | Re-authenticate (generic 401 handling) |
@@ -149,8 +171,8 @@ else:
 
 ## Gotchas
 
-- **Pass the description (Label), not the code or custom prefix.** `ItemType=Software Requirement` works; `ItemType=SRS` or `ItemType=SR` returns an empty list. This endpoint is the **exception** — everywhere else in this API the type is the code, so it's easy to get wrong and the failure is silent.
-- **An empty array is ambiguous** — "no filters" and "wrong ItemType" look identical. Always sanity-check the type string before concluding the tenant has none.
+- **Pass the description (Label), not the code or custom prefix.** `ItemType=Software Requirement` works; `SR`, `DOC`, `T_CASE` answer 400 *Enter a valid ItemType.* (2026-12-09; was a silent empty list in 2026-09). This endpoint is the **exception**: everywhere else in this API the type is the code.
+- **The list is the same for every type of a project except the type's own filters**: 56 filters for SRS on orca60 7509, of which 50 are `ObjType` ALL. Show `ObjType` so the user sees which filters are made for this type.
 - **`Name` is not unique** — always disambiguate with the `Id` in any picker.
 - **Don't over-filter on `ObjType`.** You already scoped by `ItemType` in the request; dropping non-matching `ObjType` rows client-side can hide valid `ALL` filters.
 - **Test Run can't be listed — on every tenant tried.** `400 {"Message":"Enter a valid ItemType."}`

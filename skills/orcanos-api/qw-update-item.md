@@ -171,6 +171,8 @@ list's own empty option (*Not Set*) to clear a combo, `"A, B"` for a multi-selec
 this section after the first live write (does `""` clear a date, a number, a rich text?).
 
 ## See also
+- **⚠️ Before writing — [`../Orcanos-infra/orcanos-change-rules.md`](../Orcanos-infra/orcanos-change-rules.md)**: every add / edit / delete checks ALL the rules (letter, readable, In Work, Approved, frozen incl. status, container) — never just one or two.
+
 - [Main Skill](SKILL.md) — Base URL, auth, common patterns
 - [QW_Get_Item_Add_Edit](qw-get-item-add-edit.md) — current values, titles, picklist labels (read before and after)
 - [QW_Add_Object](qw-add-item.md) — Create a work item (sibling create endpoint)

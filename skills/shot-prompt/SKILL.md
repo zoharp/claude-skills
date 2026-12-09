@@ -782,3 +782,5 @@ structured fields.
 - [ ] Screen sides agree with `SCREEN DIRECTION`; any axis crossing is stated
 - [ ] Video prompt describes only change, not appearance
 - [ ] Negative constraints attached
+
+See also: `gemini-video` (generating the clips with Gemini Omni via the Interactions API).

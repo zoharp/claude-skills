@@ -20,6 +20,7 @@ This skill family describes **what Orcanos is made of**. It is the conceptual la
 
 | File | Covers |
 |---|---|
+| `orcanos-change-rules.md` | **⚠️ Before ANY add / edit / delete of an item — check ALL the rules**: permission letter, readable (fail closed), routing In Work, routing Approved, frozen (flag or IsFreeze status), container DOC; add = A + parent + Allowed type; one implementation `item_delete.edit_verdict` / `verdict` (2026-12-06) |
 | `orcanos-work-items.md` | The work-item model, the anatomy of an item, the identifier traps, and the catalogue of item types with their codes |
 | `orcanos-platform-facts.md` | Platform facts for RFIs / CRS answers / security questionnaires: ISO 27001, AWS US hosting, SSO (SAML 2.0 / Google / Microsoft / AD) with MFA through the IdP, GLP + equipment configured, eMDR phased plan — each with source + date |
 | `orcanos-not-set.md` | **`Not Set` in a combo = empty** (combos have no empty value; mandatory rules use it as empty too): read / write / validate rules, spellings |
@@ -54,3 +55,5 @@ either (a) read from a live `QW_Login` response, (b) observed in shipped working
 
 A wrong code does not raise an error in Orcanos — it returns an empty result, which reads as
 "no data" and ships as a silent bug. The catalogue's confidence column exists for exactly this reason.
+
+- **Admin APIs** (form layout, field pool, selection lists, one skill per call): [../admin/SKILL.md](../admin/SKILL.md)

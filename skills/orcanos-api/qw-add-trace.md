@@ -153,3 +153,7 @@ async function addRelation({
 - **2026-11-12 (orca60, Supplier Portal probe):** Action Item ⇄ SCAR refused in **both** directions by both calls
   (*"Traceability from Action Item to SCAR is not allowed"*) — the trace rules must allow the pair first. (Read relations
   back with a **GET** — see [qw-get-object-relations.md](qw-get-object-relations.md); a POST with a JSON body is a 404.)
+- **2026-12-08 (orca60, ALM video demo data):** for a Software Requirement in another project (7506 v341) traced to a
+  RISK (7509 v434), `QW_Add_Relations_Custom_Code` refused the **displayed** key `SR-9788` with *"Item SR-9788 does not
+  exist"* but took `SRS-9788` (the type's code) — source SRS → target RISK, `RelationType: "Risk Mitigation"`, IsSuccess.
+  So the "custom code" here is not always the screen prefix: on a *does not exist*, retry with the type code (`SRS-`).
